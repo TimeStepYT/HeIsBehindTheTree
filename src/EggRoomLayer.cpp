@@ -1,7 +1,6 @@
 #include "EggRoomLayer.hpp"
 #include "EggTree.hpp"
 #include "EggFloor.hpp"
-#include "DialogueObject.hpp"
 #include "../api/API.hpp"
 #include <timestepyt.deltarune_textboxes/API.hpp>
 
