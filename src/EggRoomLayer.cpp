@@ -1,6 +1,8 @@
 #include "EggRoomLayer.hpp"
 #include "EggTree.hpp"
-
+#include "EggFloor.hpp"
+#include "DialogueObject.hpp"
+#include "../api/API.hpp"
 #include <timestepyt.deltarune_textboxes/API.hpp>
 
 using namespace geode::prelude;
@@ -29,6 +31,7 @@ bool EggRoomLayer::init() {
 
     // I want this to always be the default sound if you have Deltarune Textboxes
     deltarune_textboxes::lockTextSound("Default").unwrapOrDefault();
+    deltarune_textboxes::setBypassDisabled(true);
 
     GameManager::get()->fadeInMusic("man.ogg"_spr);
 
@@ -39,22 +42,11 @@ bool EggRoomLayer::init() {
     this->setKeyboardEnabled(true);
     this->setKeypadEnabled(true);
 
-    CCSprite* floorCircle = CCSprite::create("floorCircle.png"_spr);
-    floorCircle->setPosition(this->getContentSize() / 2.f);
-    floorCircle->setID("floor-circle");
-
-    auto floorSquare = CCLayerColor::create();
-    floorSquare->setColor({98, 43, 98});
-    floorSquare->setOpacity(255);
-    floorSquare->setAnchorPoint({0.5f, 1.f});
-    floorSquare->ignoreAnchorPointForPosition(false);
-    floorSquare->setPosition(floorCircle->getPosition());
-    floorSquare->setContentWidth(60.f);
-    floorSquare->setContentHeight(this->getContentHeight() / 2);
-    floorSquare->setID("floor-square");
+    EggFloor* floor = EggFloor::create();
+    floor->setID("floor");
 
     EggTree* tree = EggTree::create();
-    tree->setPosition(floorCircle->getPosition());
+    tree->setPosition(floor->getPosition() + floor->getContentSize() / 2.f);
     tree->setID("tree");
 
     CCMenu* dialogMenu = CCMenu::create();
@@ -69,12 +61,31 @@ bool EggRoomLayer::init() {
 
     dialogMenu->addChild(dialogButton);
 
-    this->addChild(floorCircle);
-    this->addChild(floorSquare);
+    this->addChild(floor);
     this->addChild(tree);
     this->addChild(dialogMenu);
 
+    this->initDialogueObjects();
+
     return true;
+}
+
+void EggRoomLayer::initDialogueObjects() {
+    using namespace heisbehindthetree;
+    this->m_objStart = dialogue_object::create("", "(Well, there is a man here.)");
+    this->m_objChoice = dialogue_object::createChoice("", "(He offered you something.)");
+    this->m_objReceived = dialogue_object::create("", "(You received an Egg.)");
+    this->m_objGone = dialogue_object::createPurelyFunctional(EggRoomLayer::showDefaultMessage);
+
+    this->m_objReceived->setCustomFunc(EggRoomLayer::receiveEgg);
+
+    this->m_objStart->setNextObjects(this->m_objChoice);
+    this->m_objChoice->setNextObjects(this->m_objReceived, this->m_objGone);
+
+    this->m_objStart->retain();
+    this->m_objChoice->retain();
+    this->m_objReceived->retain();
+    this->m_objGone->retain();
 }
 
 void EggRoomLayer::showAlert(std::string const& text) {
@@ -82,7 +93,7 @@ void EggRoomLayer::showAlert(std::string const& text) {
 }
 
 void EggRoomLayer::showDefaultMessage() {
-    this->showAlert("(Well, there is not a man here.)");
+    EggRoomLayer::showAlert("(Well, there is not a man here.)");
 }
 
 void EggRoomLayer::receiveEgg() {
@@ -91,24 +102,22 @@ void EggRoomLayer::receiveEgg() {
 }
 
 void EggRoomLayer::eggSequence() {
-    std::string text1 = "(Well, there is a man here.)";
-    std::string text2 = "(He offered you something.)";
-    std::string text3 = "(You received an Egg.)";
+    this->m_objStart->show();
 
-    FLAlertLayer* alert = geode::createQuickPopup("", text1, "OK", nullptr,
-        [this, text2, text3](FLAlertLayer* layer, bool) {
-            geode::createQuickPopup("", text2, "Yes", "No", 
-                [this, text3](FLAlertLayer* layer2, bool btn2) {
-                    if (btn2)
-                        this->showDefaultMessage();
-                    else {
-                        this->showAlert(text3);
-                        this->receiveEgg();
-                    }
-                }
-            );
-        }
-    );
+    // FLAlertLayer* alert = geode::createQuickPopup("", textStart, "OK", nullptr,
+    //     [this, textChoice, textReceived](FLAlertLayer* layer, bool) {
+    //         geode::createQuickPopup("", textChoice, "Yes", "No", 
+    //             [this, textReceived](FLAlertLayer* layer2, bool btn2) {
+    //                 if (btn2)
+    //                     this->showDefaultMessage();
+    //                 else {
+    //                     this->showAlert(textReceived);
+    //                     this->receiveEgg();
+    //                 }
+    //             }
+    //         );
+    //     }
+    // );
 }
 
 void EggRoomLayer::dialogButtonClicked(CCMenuItem* sender) {
@@ -132,7 +141,14 @@ void EggRoomLayer::keyBackClicked() {
 
 void EggRoomLayer::onExit() {
     CCLayer::onExit();
+
+    deltarune_textboxes::setBypassDisabled(false);
     deltarune_textboxes::unlockTextSound();
 
     GameManager::get()->playMenuMusic();
+
+    this->m_objStart->release();
+    this->m_objChoice->release();
+    this->m_objReceived->release();
+    this->m_objGone->release();
 }

@@ -4,13 +4,12 @@
 
 class EggTree : public cocos2d::CCNode {
 protected:
-    cocos2d::CCPoint const m_backPos{101.f, 113.f};
-    cocos2d::CCPoint const m_frontPos{103.f, 116.f};
-    cocos2d::CCPoint const m_particlePos{105.f, 125.f};
-
     cocos2d::CCSprite* m_backLeaves = nullptr;
     cocos2d::CCSprite* m_frontLeaves = nullptr;
     cocos2d::CCSprite* m_particle = nullptr;
+    cocos2d::CCNode* m_particleArea = nullptr;
+    cocos2d::CCNode* m_leaves = nullptr;
+    cocos2d::CCNode* m_stump = nullptr;
 
     float m_animTimer{};
     float m_particleTimer{};
@@ -18,7 +17,7 @@ protected:
     bool init() override;
     void update(float dt) override;
     void resetParticle();
-    void updateParticle();
+    void updateParticle(float dt);
 public:
     static EggTree* create();
 

@@ -1,5 +1,8 @@
 #define GEODE_DEFINE_EVENT_EXPORTS
 #include "../api/API.hpp"
+#include "EggTree.hpp"
+#include "EggFloor.hpp"
+#include "DialogueObject.hpp"
 
 #include <algorithm>
 
@@ -80,5 +83,45 @@ namespace heisbehindthetree {
         bool res = contains(storedEggs, id);
 
         return Ok(res);
+    }
+
+    Result<CCNode*> createTree() {
+        EggTree* tree = EggTree::create();
+        tree->setID("tree");
+
+        return Ok(tree);
+    }
+
+    Result<CCNode*> createFloor() {
+        EggFloor* floor = EggFloor::create();
+        floor->setID("floor");
+
+        return Ok(floor);
+    }
+
+    Result<CCNode*> createFloorWithSize(CCSize size) {
+        EggFloor* floor = EggFloor::createWithSize(size);
+        floor->setID("floor");
+
+        return Ok(floor);
+    }
+
+    namespace dialogue_object {
+        DialogueObject* createChoice(std::string title, std::string text, std::string button1, std::string button2, DialogueObject* nextObject1, DialogueObject* nextObject2) {
+            return DialogueObject::createChoice(title, text, button1, button2, nextObject1, nextObject2);
+        }
+
+        DialogueObject* create(std::string title, std::string text, std::string button, DialogueObject* nextObject) {
+            return DialogueObject::create(title, text, button, nextObject);
+        }
+
+        void show(DialogueObject* object) {
+            if (object)
+                object->show();
+        }
+
+        DialogueObject* createPurelyFunctional(geode::Function<void()> customFunc) {
+            return DialogueObject::createOnlyFunction(std::move(customFunc));
+        }
     }
 }

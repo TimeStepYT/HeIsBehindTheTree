@@ -65,8 +65,6 @@ class $modify(ManSecretLayer3, SecretLayer3) {
 
         int const eggCount = static_cast<int>(storedEgg) + externalEggsStored.size() - externalEggsStoredCustom.size();
 
-        log::debug("{}, {}, {}", storedEgg, externalEggsStored.size(), externalEggsStoredCustom.size());
-
         EggSpawner* spawner = EggSpawner::create();
 
         spawner->setContentSize({80.f, 80.f});

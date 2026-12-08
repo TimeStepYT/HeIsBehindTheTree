@@ -21,7 +21,6 @@ bool EggSpawner::init() {
 }
 
 void EggSpawner::spawnEggs(unsigned int count) {
-    log::debug("Spawning eggs: {}", count);
     for (int i = 0; i < count; ++i) {
         int maxX = this->getContentWidth() * 100.f;
         int maxY = this->getContentHeight() * 100.f;
@@ -36,8 +35,6 @@ void EggSpawner::spawnEggs(unsigned int count) {
 
         float randomX = (global::mt() % maxX) / 100.f;
         float randomY = (global::mt() % maxY) / 100.f;
-
-        log::info("{} {}", randomX, randomY);
 
         CCSprite* eggSprite = CCSprite::create("egg.png"_spr);
         eggSprite->setPositionX(randomX);

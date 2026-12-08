@@ -6,6 +6,11 @@
 
 using namespace geode::prelude;
 
+CCPoint const leavesPos{101.f, 113.f};
+CCPoint const backPos{0.f, 0.f};
+CCPoint const frontPos{2.f, 3.f};
+CCPoint const particlePos = {30.f, 54.f};
+
 EggTree* EggTree::create() {
     EggTree* ret = new EggTree();
 
@@ -31,30 +36,45 @@ bool EggTree::init() {
         this->getContentHeight() / 2.f + 30.f
     });
     stump->setAnchorPoint({0.5f, 0.5f});
+    this->m_stump = stump;
+
+    CCNode* leaves = CCNode::create();
+    leaves->setID("leaves");
+    leaves->setAnchorPoint({0.5f, 0.5f});
+    leaves->setContentSize({150.f, 120.f});
+    leaves->setPosition(leavesPos);
+    this->m_leaves = leaves;
 
     CCSprite* treeBack = CCSprite::create("treeBack.png"_spr);
     treeBack->setID("tree-back");
-    treeBack->setPosition(this->m_backPos);
-    treeBack->setAnchorPoint({0.5f, 0.5f});
+    treeBack->setPosition(backPos);
+    treeBack->setAnchorPoint({0.f, 0.f});
     this->m_backLeaves = treeBack;
     
     CCSprite* treeFront = CCSprite::create("treeFront.png"_spr);
     treeFront->setID("tree-front");
-    treeFront->setPosition(this->m_frontPos);
-    treeFront->setAnchorPoint({0.5f, 0.5f});
+    treeFront->setPosition(frontPos);
+    treeFront->setAnchorPoint({0.f, 0.f});
     this->m_frontLeaves = treeFront;
 
     CCSprite* particleSprite = CCSprite::create("particle.png"_spr);
     particleSprite->setID("particle");
-    particleSprite->setPosition(this->m_particlePos);
+    particleSprite->setPosition(particlePos);
     particleSprite->setOpacity(0);
     this->m_particle = particleSprite;
-    
+
+    CCNode* particleArea = CCNode::create();
+    particleArea->setID("particle-area");
+    particleArea->setContentSize({100.f, 42.f});
+    particleArea->setPosition(particlePos);
+    this->m_particleArea = particleArea;
+
     this->addChild(stump);
-    this->addChild(treeBack);
-    this->addChild(treeFront);
-    this->addChild(particleSprite);
-    this->addChild(CCNode::create());
+    leaves->addChild(treeBack);
+    leaves->addChild(treeFront);
+    leaves->addChild(particleArea);
+    particleArea->addChild(particleSprite);
+    this->addChild(leaves);
 
     this->scheduleUpdate();
 
@@ -86,24 +106,28 @@ void EggTree::update(float dt) {
         -sinHelper(this->m_animTimer, duration, 2.f, 1.5f)
     };
 
-    this->m_backLeaves->setPosition(this->m_backPos + backOffset);
-    this->m_frontLeaves->setPosition(this->m_frontPos + frontOffset);
+    this->m_backLeaves->setPosition(backPos + backOffset);
+    this->m_frontLeaves->setPosition(frontPos + frontOffset);
 
-    this->updateParticle();
+    this->updateParticle(dt);
+}
+
+float randFloat(float min, float max) {
+    float const precision = 1000.f;
+    return (global::mt() % static_cast<int>((max - min) * precision)) / precision + min;
 }
 
 void EggTree::resetParticle() {
-    constexpr CCSize spawnArea{100.f, 42.f};
-    
+    CCSize const spawnArea = this->m_particleArea->getContentSize();
     // I just want a random position around the base position within the spawnArea
-    float xOffset = (global::mt() % static_cast<int>(spawnArea.width * 1000.f)) / 1000.f - spawnArea.width / 2.f;
-    float yOffset = (global::mt() % static_cast<int>(spawnArea.height * 1000.f)) / 1000.f - spawnArea.height / 2.f;
+    float xOffset = randFloat(0, spawnArea.width);
+    float yOffset = randFloat(0, spawnArea.height);
 
-    this->m_particle->setPositionX(this->m_particlePos.x + xOffset);
-    this->m_particle->setPositionY(this->m_particlePos.y + yOffset);
+    this->m_particle->setPositionX(xOffset);
+    this->m_particle->setPositionY(yOffset);
 }
 
-void EggTree::updateParticle() {
+void EggTree::updateParticle(float dt) {
     float constexpr particleInterval = 2.f;
     float constexpr turningPoint = particleInterval * 0.2f;
     float constexpr fadeoutPoint = particleInterval * 0.5f;
@@ -127,8 +151,8 @@ void EggTree::updateParticle() {
     float const timeFactor = timer / particleInterval;
 
     float const xVel = timeFactor * 0.125f;
-    float const yOffset = timeFactor * -50.f;
+    float const yVel = -25.f * dt;
 
     particle->setPositionX(particle->getPositionX() + xVel);
-    particle->setPositionY(this->m_particlePos.y + yOffset);
+    particle->setPositionY(particle->getPositionY() + yVel);
 }
