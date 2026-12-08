@@ -72,20 +72,15 @@ bool EggRoomLayer::init() {
 
 void EggRoomLayer::initDialogueObjects() {
     using namespace heisbehindthetree;
-    this->m_objStart = dialogue_object::create("", "(Well, there is a man here.)");
-    this->m_objChoice = dialogue_object::createChoice("", "(He offered you something.)");
-    this->m_objReceived = dialogue_object::create("", "(You received an Egg.)");
-    this->m_objGone = dialogue_object::createPurelyFunctional(EggRoomLayer::showDefaultMessage);
+    this->m_objStart = EggDialogueObject::create("", "(Well, there is a man here.)");
+    this->m_objChoice = EggDialogueObject::createChoice("", "(He offered you something.)");
+    this->m_objReceived = EggDialogueObject::create("", "(You received an Egg.)");
+    this->m_objGone = EggDialogueObject::createPurelyFunctional(EggRoomLayer::showDefaultMessage);
 
-    this->m_objReceived->setCustomFunc(EggRoomLayer::receiveEgg);
+    this->m_objReceived.setCustomFunc(EggRoomLayer::receiveEgg);
 
-    this->m_objStart->setNextObjects(this->m_objChoice);
-    this->m_objChoice->setNextObjects(this->m_objReceived, this->m_objGone);
-
-    this->m_objStart->retain();
-    this->m_objChoice->retain();
-    this->m_objReceived->retain();
-    this->m_objGone->retain();
+    this->m_objStart.setNextObject(this->m_objChoice);
+    this->m_objChoice.setNextObjects(this->m_objReceived, this->m_objGone);
 }
 
 void EggRoomLayer::showAlert(std::string const& text) {
@@ -102,7 +97,7 @@ void EggRoomLayer::receiveEgg() {
 }
 
 void EggRoomLayer::eggSequence() {
-    this->m_objStart->show();
+    this->m_objStart.show();
 
     // FLAlertLayer* alert = geode::createQuickPopup("", textStart, "OK", nullptr,
     //     [this, textChoice, textReceived](FLAlertLayer* layer, bool) {
@@ -146,9 +141,4 @@ void EggRoomLayer::onExit() {
     deltarune_textboxes::unlockTextSound();
 
     GameManager::get()->playMenuMusic();
-
-    this->m_objStart->release();
-    this->m_objChoice->release();
-    this->m_objReceived->release();
-    this->m_objGone->release();
 }

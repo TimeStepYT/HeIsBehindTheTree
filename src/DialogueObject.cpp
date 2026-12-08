@@ -100,3 +100,7 @@ void DialogueObject::setNextObjects(DialogueObject* nextObject1, DialogueObject*
     if (nextObject2)
         this->m_nextObject2 = nextObject2;
 }
+
+DialogueObject::~DialogueObject() {
+    log::debug("Destroying EggDialogueObject with content \"{}\"", this->m_text);
+}

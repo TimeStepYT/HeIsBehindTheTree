@@ -28,4 +28,6 @@ public:
     void setNextObjects(DialogueObject* nextObject1, DialogueObject* nextObject2 = nullptr);
 
     FLAlertLayer* show();
+
+    virtual ~DialogueObject();
 };

@@ -1,3 +1,6 @@
+## v1.1.0
+- Added a lot of optional API stuff
+
 ## v1.0.3
 - Updated to 2.2091
 

@@ -12,10 +12,10 @@ using namespace geode::prelude;
 
 class $modify(ManCreatorLayer, CreatorLayer) {
     void onTreasureRoom(CCObject* sender) {
-        bool toEggRoom = (global::mt() % 100) < 2; // 2% chance
-        //toEggRoom = true;
-        if (!toEggRoom || Mod::get()->getSavedValue<bool>("received-egg"))
-            return CreatorLayer::onTreasureRoom(sender);
+        // bool toEggRoom = (global::mt() % 100) < 2; // 2% chance
+        // //toEggRoom = true;
+        // if (!toEggRoom || Mod::get()->getSavedValue<bool>("received-egg"))
+        //     return CreatorLayer::onTreasureRoom(sender);
 
         CCDirector* director = CCDirector::get();
         CCScene* scene = EggRoomLayer::scene();
