@@ -71,15 +71,17 @@ bool EggRoomLayer::init() {
 
 void EggRoomLayer::initDialogueObjects() {
     using namespace heisbehindthetree;
-    this->m_objStart = EggDialogueObject::create("", "(Well, there is a man here.)");
-    this->m_objChoice = EggDialogueObject::createChoice("", "(He offered you something.)");
-    this->m_objReceived = EggDialogueObject::create("", "(You received an Egg.)");
-    this->m_objGone = EggDialogueObject::createPurelyFunctional(EggRoomLayer::showDefaultMessage);
+    EggDialogueObject objStart = EggDialogueObject::create("", "(Well, there is a man here.)");
+    EggDialogueObject objChoice = EggDialogueObject::createChoice("", "(He offered you something.)");
+    EggDialogueObject objReceived = EggDialogueObject::create("", "(You received an Egg.)");
+    EggDialogueObject objGone = EggDialogueObject::createPurelyFunctional(EggRoomLayer::showDefaultMessage);
 
-    this->m_objReceived.setCustomFunc(EggRoomLayer::receiveEgg);
+    objReceived.setCustomFunc(EggRoomLayer::receiveEgg);
 
-    this->m_objStart.setNextObject(this->m_objChoice);
-    this->m_objChoice.setNextObjects(this->m_objReceived, this->m_objGone);
+    objStart.setNextObject(objChoice);
+    objChoice.setNextObjects(objReceived, objGone);
+
+    this->m_objStart = objStart;
 }
 
 void EggRoomLayer::showAlert(std::string const& text) {

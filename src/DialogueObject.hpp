@@ -4,10 +4,14 @@
 #include <Geode/cocos/cocoa/CCObject.h>
 
 class DialogueObject : public cocos2d::CCObject {
-public:
+protected:
+    DialogueObject* m_startObject = nullptr;
     DialogueObject* m_nextObject1 = nullptr;
     DialogueObject* m_nextObject2 = nullptr;
 
+    void spreadStartObject(DialogueObject* startObject);
+
+public:
     std::string m_text = "";
     std::string m_title = "";
     std::string m_buttonText1 = "";

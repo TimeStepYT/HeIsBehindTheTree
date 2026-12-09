@@ -107,15 +107,28 @@ namespace heisbehindthetree {
         return Ok(floor);
     }
 
-    EggDialogueObject EggDialogueObject::createChoice(std::string title, std::string text, std::string button1, std::string button2, CCObject* nextObject1, CCObject* nextObject2) {
+    EggDialogueObject EggDialogueObject::createChoice(std::string title, std::string text, std::string button1, std::string button2, EggDialogueObject* nextObject1, EggDialogueObject* nextObject2) {
         EggDialogueObject object;
-        object.m_dialogueObject = DialogueObject::createChoice(title, text, button1, button2, typeinfo_cast<DialogueObject*>(nextObject1), typeinfo_cast<DialogueObject*>(nextObject2));
+        DialogueObject* nextDO1 = nullptr;
+        DialogueObject* nextDO2 = nullptr;
+
+        if (nextObject1)
+            nextDO1 = typeinfo_cast<DialogueObject*>(nextObject1->m_dialogueObject.data());
+        if (nextObject2)
+            nextDO2 = typeinfo_cast<DialogueObject*>(nextObject2->m_dialogueObject.data());
+
+        object.m_dialogueObject = DialogueObject::createChoice(title, text, button1, button2, nextDO1, nextDO2);
         return object;
     }
 
-    EggDialogueObject EggDialogueObject::create(std::string title, std::string text, std::string button, CCObject* nextObject) {
+    EggDialogueObject EggDialogueObject::create(std::string title, std::string text, std::string button, EggDialogueObject* nextObject) {
         EggDialogueObject object;
-        object.m_dialogueObject = DialogueObject::create(title, text, button, typeinfo_cast<DialogueObject*>(nextObject));
+        DialogueObject* nextDO = nullptr;
+
+        if (nextObject)
+            nextDO = typeinfo_cast<DialogueObject*>(nextObject->m_dialogueObject.data());
+
+        object.m_dialogueObject = DialogueObject::create(title, text, button, nextDO);
         return object;
     }
 
@@ -137,6 +150,10 @@ namespace heisbehindthetree {
 
         if (!dOnObject)
             return;
+
+        if (dOnObject->m_hasTwoButtons) {
+            log::debug("Please use setNextObjects() instead! (For \"{}\")", dOnObject->m_text);
+        }
 
         dOnObject->setNextObjects(dNextObject1);
     }

@@ -1,16 +1,13 @@
 #pragma once
 
 #include <Geode/Geode.hpp>
-#include "../api//API.hpp"
+#include "../api/API.hpp"
 
 class EggRoomLayer : public cocos2d::CCLayer {
 protected:
     int m_buttonInteractCounter = 0;
 
     heisbehindthetree::EggDialogueObject m_objStart;
-    heisbehindthetree::EggDialogueObject m_objChoice;
-    heisbehindthetree::EggDialogueObject m_objReceived;
-    heisbehindthetree::EggDialogueObject m_objGone;
 
     bool init() override;
     void onExit() override;

@@ -16,6 +16,9 @@ DialogueObject* DialogueObject::create(std::string const& title, std::string con
     object->m_text = text;
     object->m_buttonText1 = button;
     object->m_nextObject1 = nextObject;
+    
+    if (nextObject)
+        nextObject->retain();
 
     return object;
 }
@@ -41,6 +44,11 @@ DialogueObject* DialogueObject::createChoice(
     object->m_nextObject2 = nextObject2;
     object->m_hasTwoButtons = true;
 
+    if (nextObject1)
+        nextObject1->retain();
+    if (nextObject2)
+        nextObject2->retain();
+
     return object;
 }
 
@@ -63,7 +71,30 @@ void DialogueObject::setCustomFunc(geode::Function<void()> customFunc) {
     this->m_customFunc = std::move(customFunc);
 }
 
+void DialogueObject::setNextObjects(DialogueObject* nextObject1, DialogueObject* nextObject2) {
+    if (nextObject1) {
+        if (this->m_nextObject1)
+            this->m_nextObject1->release();
+        this->m_nextObject1 = nextObject1;
+        nextObject1->retain();
+    }
+    if (nextObject2) {
+        if (this->m_nextObject2)
+            this->m_nextObject2->release();
+        this->m_nextObject2 = nextObject2;
+        nextObject2->retain();
+    }
+}
+
 FLAlertLayer* DialogueObject::show() {
+    if (!this->m_startObject) { // This should only be the case if this is the first object
+        // Clear out the remaining start objects if there is some weird looping dialogue that stops midway through
+        this->spreadStartObject(this);
+    }
+    else {
+        this->m_startObject->retain();
+    }
+
     if (this->m_purelyFunctional) {
         this->m_customFunc();
         return nullptr;
@@ -77,6 +108,8 @@ FLAlertLayer* DialogueObject::show() {
                     this->m_nextObject2->show();
                 else if (this->m_nextObject1)
                     this->m_nextObject1->show();
+                if (this->m_startObject)
+                    this->m_startObject->release();
             }
         );
     }
@@ -85,6 +118,8 @@ FLAlertLayer* DialogueObject::show() {
             [this](FLAlertLayer* self, bool btn2){
                 if (this->m_nextObject1)
                     this->m_nextObject1->show();
+                if (this->m_startObject)
+                    this->m_startObject->release();
             }
         );
     }
@@ -94,13 +129,23 @@ FLAlertLayer* DialogueObject::show() {
     return popup;
 }
 
-void DialogueObject::setNextObjects(DialogueObject* nextObject1, DialogueObject* nextObject2) {
-    if (nextObject1)
-        this->m_nextObject1 = nextObject1;
-    if (nextObject2)
-        this->m_nextObject2 = nextObject2;
+void DialogueObject::spreadStartObject(DialogueObject* startObject) {
+    if (startObject == this->m_startObject)
+        return;
+    
+    log::debug("{} spreaded to \"{}\"", startObject->m_text, this->m_text);
+    this->m_startObject = startObject;
+
+    if (this->m_nextObject1)
+        this->m_nextObject1->spreadStartObject(startObject);
+    if (this->m_nextObject2)
+        this->m_nextObject2->spreadStartObject(startObject);
 }
 
 DialogueObject::~DialogueObject() {
+    if (this->m_nextObject1)
+        this->m_nextObject1->release();
+    if (this->m_nextObject2)
+        this->m_nextObject2->release();
     log::debug("Destroying EggDialogueObject with content \"{}\"", this->m_text);
 }
