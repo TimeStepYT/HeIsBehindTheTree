@@ -5,7 +5,6 @@
 #include "DialogueObject.hpp"
 
 #include <algorithm>
-#include <optional>
 
 using namespace geode::prelude;
 
@@ -107,77 +106,95 @@ namespace heisbehindthetree {
         return Ok(floor);
     }
 
-    EggDialogueObject EggDialogueObject::createChoice(std::string title, std::string text, std::string button1, std::string button2, EggDialogueObject* nextObject1, EggDialogueObject* nextObject2) {
-        EggDialogueObject object;
-        DialogueObject* nextDO1 = nullptr;
-        DialogueObject* nextDO2 = nullptr;
+    EggDialogueObject* EggDialogueObject::createChoice(std::string title, std::string text, std::string button1, std::string button2, EggDialogueObject* nextObject1, EggDialogueObject* nextObject2) {
+        EggDialogueObject* object = new EggDialogueObject();
 
-        if (nextObject1)
-            nextDO1 = typeinfo_cast<DialogueObject*>(nextObject1->m_dialogueObject.data());
-        if (nextObject2)
-            nextDO2 = typeinfo_cast<DialogueObject*>(nextObject2->m_dialogueObject.data());
+        if (!object) {
+            delete object;
+            return nullptr;
+        }
 
-        object.m_dialogueObject = DialogueObject::createChoice(title, text, button1, button2, nextDO1, nextDO2);
+        object->autorelease();
+
+        object->m_impl = Impl::createChoice(object, title, text, button1, button2, nextObject1, nextObject2);
+        object->m_impl->retain();
         return object;
     }
 
-    EggDialogueObject EggDialogueObject::create(std::string title, std::string text, std::string button, EggDialogueObject* nextObject) {
-        EggDialogueObject object;
-        DialogueObject* nextDO = nullptr;
+    EggDialogueObject* EggDialogueObject::create(std::string title, std::string text, std::string button, EggDialogueObject* nextObject) {
+        EggDialogueObject* object = new EggDialogueObject();
 
-        if (nextObject)
-            nextDO = typeinfo_cast<DialogueObject*>(nextObject->m_dialogueObject.data());
+        if (!object) {
+            delete object;
+            return nullptr;
+        }
 
-        object.m_dialogueObject = DialogueObject::create(title, text, button, nextDO);
+        object->autorelease();
+
+        object->m_impl = Impl::create(object, title, text, button, nextObject);
+        object->m_impl->retain();
+
         return object;
     }
 
-    EggDialogueObject EggDialogueObject::createPurelyFunctional(geode::Function<void()> customFunc) {
-        EggDialogueObject object;
-        object.m_dialogueObject = DialogueObject::createOnlyFunction(std::move(customFunc));
+    EggDialogueObject* EggDialogueObject::createPurelyFunctional(geode::Function<void()> customFunc) {
+        EggDialogueObject* object = new EggDialogueObject();
+
+        if (!object) {
+            delete object;
+            return nullptr;
+        }
+
+        object->autorelease();
+        object->m_impl = Impl::createOnlyFunction(object, std::move(customFunc));
+        object->m_impl->retain();
+
         return object;
 
     }
 
     void EggDialogueObject::show() {
-        if (auto dObj = typeinfo_cast<DialogueObject*>(this->m_dialogueObject.data()))
+        if (auto dObj = typeinfo_cast<Impl*>(this->m_impl))
             dObj->show();
     }
 
-    void EggDialogueObject::setNextObject(EggDialogueObject nextObject1) {
-        DialogueObject* dOnObject = typeinfo_cast<DialogueObject*>(this->m_dialogueObject.data());
-        DialogueObject* dNextObject1 = typeinfo_cast<DialogueObject*>(nextObject1.m_dialogueObject.data());
-
-        if (!dOnObject)
-            return;
-
-        if (dOnObject->m_hasTwoButtons) {
-            log::debug("Please use setNextObjects() instead! (For \"{}\")", dOnObject->m_text);
-        }
-
-        dOnObject->setNextObjects(dNextObject1);
-    }
-
-    void EggDialogueObject::setNextObjects(EggDialogueObject nextObject1, EggDialogueObject nextObject2) {
-        DialogueObject* dOnObject = typeinfo_cast<DialogueObject*>(this->m_dialogueObject.data());
-        DialogueObject* dNextObject1 = typeinfo_cast<DialogueObject*>(nextObject1.m_dialogueObject.data());
-        DialogueObject* dNextObject2 = typeinfo_cast<DialogueObject*>(nextObject2.m_dialogueObject.data());
+    void EggDialogueObject::setNextObjects(EggDialogueObject* nextObject1, EggDialogueObject* nextObject2) {
+        Impl* dOnObject = typeinfo_cast<Impl*>(this->m_impl);
         
         if (!dOnObject)
             return;
 
-        if (!dOnObject->m_hasTwoButtons) {
-            log::debug("Please use setNextObject() for EggDialogueObject with the contents \"{}\" instead. The 2nd parameter will be unused.", dOnObject->m_text);
-        }
 
-        dOnObject->setNextObjects(dNextObject1, dNextObject2);
+        this->m_nextObject1 = nextObject1;
+        this->m_nextObject2 = nextObject2;
     }
 
     void EggDialogueObject::setCustomFunc(geode::Function<void ()> customFunc) {
-        DialogueObject* dObj = typeinfo_cast<DialogueObject*>(this->m_dialogueObject.data());
+        Impl* dObj = typeinfo_cast<Impl*>(this->m_impl);
         if (!dObj)
             return;
 
         dObj->setCustomFunc(std::move(customFunc));
+    }
+
+    EggDialogueObject* EggDialogueObject::getNextObject1() {
+        if (!this->m_nextObject1)
+            return nullptr;
+        return typeinfo_cast<EggDialogueObject*>(this->m_nextObject1.data());
+    }
+
+    EggDialogueObject* EggDialogueObject::getNextObject2() {
+        if (!this->m_nextObject2)
+            return nullptr;
+        return typeinfo_cast<EggDialogueObject*>(this->m_nextObject2.data());
+    }
+
+    std::string_view EggDialogueObject::getText() {
+        return typeinfo_cast<Impl*>(this->m_impl)->getText();
+    }
+
+    EggDialogueObject::~EggDialogueObject() {
+        log::info("EggDialogueObject with the content \"{}\" was destroyed", this->getText());
+        this->m_impl->release();
     }
 }

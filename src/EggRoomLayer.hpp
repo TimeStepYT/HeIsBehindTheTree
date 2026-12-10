@@ -7,7 +7,7 @@ class EggRoomLayer : public cocos2d::CCLayer {
 protected:
     int m_buttonInteractCounter = 0;
 
-    heisbehindthetree::EggDialogueObject m_objStart;
+    geode::Ref<heisbehindthetree::EggDialogueObject> m_objStart;
 
     bool init() override;
     void onExit() override;

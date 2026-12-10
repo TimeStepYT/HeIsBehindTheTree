@@ -64,24 +64,24 @@ bool EggRoomLayer::init() {
     this->addChild(tree);
     this->addChild(dialogMenu);
 
-    this->initDialogueObjects();
 
     return true;
 }
 
 void EggRoomLayer::initDialogueObjects() {
     using namespace heisbehindthetree;
-    EggDialogueObject objStart = EggDialogueObject::create("", "(Well, there is a man here.)");
-    EggDialogueObject objChoice = EggDialogueObject::createChoice("", "(He offered you something.)");
-    EggDialogueObject objReceived = EggDialogueObject::create("", "(You received an Egg.)");
-    EggDialogueObject objGone = EggDialogueObject::createPurelyFunctional(EggRoomLayer::showDefaultMessage);
+    EggDialogueObject* objStart = EggDialogueObject::create("", "(Well, there is a man here.)");
+    EggDialogueObject* objChoice = EggDialogueObject::createChoice("", "(He offered you something.)");
+    EggDialogueObject* objReceived = EggDialogueObject::create("", "(You received an Egg.)");
+    EggDialogueObject* objGone = EggDialogueObject::createPurelyFunctional(EggRoomLayer::showDefaultMessage);
 
-    objReceived.setCustomFunc(EggRoomLayer::receiveEgg);
+    objReceived->setCustomFunc(EggRoomLayer::receiveEgg);
 
-    objStart.setNextObject(objChoice);
-    objChoice.setNextObjects(objReceived, objGone);
+    objStart->setNextObjects(objChoice);
+    objChoice->setNextObjects(objReceived, objGone);
 
-    this->m_objStart = objStart;
+    objStart->show();
+    //this->m_objStart = objStart;
 }
 
 void EggRoomLayer::showAlert(std::string const& text) {
@@ -98,7 +98,9 @@ void EggRoomLayer::receiveEgg() {
 }
 
 void EggRoomLayer::eggSequence() {
-    this->m_objStart.show();
+    this->initDialogueObjects();
+
+    //this->m_objStart->show();
 
     // FLAlertLayer* alert = geode::createQuickPopup("", textStart, "OK", nullptr,
     //     [this, textChoice, textReceived](FLAlertLayer* layer, bool) {

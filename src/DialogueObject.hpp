@@ -2,15 +2,14 @@
 
 #include <string>
 #include <Geode/cocos/cocoa/CCObject.h>
+#include "../api/API.hpp"
 
-class DialogueObject : public cocos2d::CCObject {
+using EggDialogueObject = heisbehindthetree::EggDialogueObject;
+
+class EggDialogueObject::Impl : public cocos2d::CCObject {
 protected:
-    DialogueObject* m_startObject = nullptr;
-    DialogueObject* m_nextObject1 = nullptr;
-    DialogueObject* m_nextObject2 = nullptr;
-
-    void spreadStartObject(DialogueObject* startObject);
-
+    EggDialogueObject* m_parentObject;
+    
 public:
     std::string m_text = "";
     std::string m_title = "";
@@ -21,17 +20,19 @@ public:
     bool m_hasTwoButtons = false;
     geode::Function<void()> m_customFunc = []{};
 
-    static DialogueObject* create(   std::string const& title, std::string const& text, 
-                                    std::string const& button = "OK", DialogueObject* nextObject = nullptr);
-    static DialogueObject* createChoice( std::string const& title, std::string const& text, 
+    static Impl* create(EggDialogueObject* parent, std::string const& title, std::string const& text, 
+                                    std::string const& button = "OK", EggDialogueObject* nextObject = nullptr);
+    static Impl* createChoice(EggDialogueObject* parent, std::string const& title, std::string const& text, 
                                         std::string const& button1 = "Yes", std::string const& button2 = "No",
-                                        DialogueObject* nextObject1 = nullptr, DialogueObject* nextObject2 = nullptr);
-    static DialogueObject* createOnlyFunction(geode::Function<void()> customFunc);
+                                        EggDialogueObject* nextObject1 = nullptr, EggDialogueObject* nextObject2 = nullptr);
+    static Impl* createOnlyFunction(EggDialogueObject* parent, geode::Function<void()> customFunc);
 
     void setCustomFunc(geode::Function<void()> customFunc);
-    void setNextObjects(DialogueObject* nextObject1, DialogueObject* nextObject2 = nullptr);
+    void spreadStartObject(cocos2d::CCObject* startObject);
 
-    FLAlertLayer* show();
+    std::string_view getText();
 
-    virtual ~DialogueObject();
+    void show();
+
+    virtual ~Impl();
 };

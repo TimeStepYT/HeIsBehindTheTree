@@ -32,31 +32,47 @@ namespace heisbehindthetree {
     // Creates the floor node for your given size
     GEODE_EVENT_EXPORT(geode::Result<cocos2d::CCNode*>, createFloorWithSize, (cocos2d::CCSize size), (size));
 
-    struct EggDialogueObject {
-        geode::Ref<cocos2d::CCObject> m_dialogueObject;
+    class EggDialogueObject : public cocos2d::CCObject {
+    protected:
+        class Impl;
+
+        cocos2d::CCObject* m_impl;
+        
+        geode::Ref<cocos2d::CCObject> m_nextObject1;
+        geode::Ref<cocos2d::CCObject> m_nextObject2;
+
+    public:
+        cocos2d::CCObject* m_startObject;
 
         // Creates an EggDialogueObject for text
-        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject, create, (std::string title, std::string text, std::string button = "OK", EggDialogueObject* nextObject = nullptr), (title, text, button, nextObject));
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, create, (std::string title, std::string text, std::string button = "OK", EggDialogueObject* nextObject = nullptr), (title, text, button, nextObject));
 
         // Creates an EggDialogueObject for choices
-        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject, createChoice, (
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, createChoice, (
             std::string title, std::string text, std::string button1 = "Yes", std::string button2 = "No", EggDialogueObject* nextObject1 = nullptr, EggDialogueObject* nextObject2 = nullptr
         ), (title, text, button1, button2, nextObject1, nextObject2));
 
         // Creates an purely functional EggDialogueObject
-        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject, createPurelyFunctional, (geode::Function<void()> customFunc), (std::move(customFunc)));
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, createPurelyFunctional, (geode::Function<void()> customFunc), (std::move(customFunc)));
         
         // Sets the custom function on an EggDialogueObject
         GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, void, setCustomFunc, (geode::Function<void()> customFunc), (this, std::move(customFunc)));
 
-        // Sets the next EggDialogueObject that should be shown.
-        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, void, setNextObject, (EggDialogueObject nextObject1), (this, nextObject1));
-
         // Sets the next two EggDialogueObjects that should be shown depending on which choice was pressed.
         // Obviously meant for choices but it works for normal objects as well I guess...
-        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, void, setNextObjects, (EggDialogueObject nextObject1, EggDialogueObject nextObject2), (this, nextObject1, nextObject2));
+        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, void, setNextObjects, (EggDialogueObject* nextObject1, EggDialogueObject* nextObject2 = nullptr), (this, nextObject1, nextObject2));
+        
+        // Gets the object that would show if the 1st choice is pressed (the only choice on normal text dialogues)
+        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, EggDialogueObject*, getNextObject1, (), (this));
+        
+        // Gets the object that would show if the 2nd choice is pressed (only makes sense to use on choice dialogues)
+        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, EggDialogueObject*, getNextObject2, (), (this));
+
+        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, std::string_view, getText, (), (this));
 
         // shows the EggDialogueObject. Use with the first EggDialogueObject that you want to show.
         GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, void, show, (), (this));
+
+        virtual ~EggDialogueObject();
     };
 }
