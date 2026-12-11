@@ -9,6 +9,8 @@ using EggDialogueObject = heisbehindthetree::EggDialogueObject;
 class EggDialogueObject::Impl : public cocos2d::CCObject {
 protected:
     EggDialogueObject* m_parentObject;
+
+    void destroyChain();
     
 public:
     std::string m_text = "";

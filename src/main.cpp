@@ -11,6 +11,12 @@
 using namespace geode::prelude;
 
 class $modify(ManCreatorLayer, CreatorLayer) {
+    static void onModify(auto& self) {
+        if (!self.setHookPriorityPre("CreatorLayer::onTreasureRoom", Priority::VeryEarly)) {
+            log::warn("Failed to set hook priority.");
+        }
+    }
+
     void onTreasureRoom(CCObject* sender) {
         // bool toEggRoom = (global::mt() % 100) < 2; // 2% chance
         // //toEggRoom = true;

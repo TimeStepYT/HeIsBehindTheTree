@@ -79,7 +79,7 @@ void EggDialogueObject::Impl::show() {
     FLAlertLayer* popup = nullptr;
     if (this->m_hasTwoButtons) {
         popup = geode::createQuickPopup(this->m_title, this->m_text, this->m_buttonText1, this->m_buttonText2,
-            [this](FLAlertLayer* self, bool btn2){
+            [this](FLAlertLayer* self, bool btn2) {
                 EggDialogueObject* par = this->m_parentObject;
                 if (!par)
                     return;
@@ -89,10 +89,15 @@ void EggDialogueObject::Impl::show() {
 
                 if (btn2 && nextObject2)
                     nextObject2->show();
-                else if (nextObject1)
+                else if (!btn2 && nextObject1)
                     nextObject1->show();
-                else
-                    this->m_parentObject->m_startObject->release();
+                else {
+                    auto startObject = typeinfo_cast<EggDialogueObject*>(this->m_parentObject->m_startObject);
+                    if (startObject) {
+                        typeinfo_cast<Impl*>(startObject->m_impl)->destroyChain();
+                        startObject->release();
+                    }
+                }
             }
         );
     }
@@ -106,8 +111,13 @@ void EggDialogueObject::Impl::show() {
                 EggDialogueObject* nextObject = par->getNextObject1();
                 if (nextObject)
                     nextObject->show();
-                else
-                    this->m_parentObject->m_startObject->release();
+                else {
+                    auto startObject = typeinfo_cast<EggDialogueObject*>(this->m_parentObject->m_startObject);
+                    if (startObject) {
+                        typeinfo_cast<Impl*>(startObject->m_impl)->destroyChain();
+                        startObject->release();
+                    }
+                }
             }
         );
     }
@@ -139,6 +149,26 @@ void EggDialogueObject::Impl::spreadStartObject(cocos2d::CCObject *startObject) 
 
 std::string_view EggDialogueObject::Impl::getText() {
     return this->m_text;
+}
+
+void EggDialogueObject::Impl::destroyChain() {
+    EggDialogueObject* nextObject1 = typeinfo_cast<EggDialogueObject*>(this->m_parentObject->m_nextObject1.data());
+    EggDialogueObject* nextObject2 = typeinfo_cast<EggDialogueObject*>(this->m_parentObject->m_nextObject2.data());
+
+    //log::info("Destroy chain at \"{}\" {} {}", this->getText(), reinterpret_cast<unsigned long long>(nextObject1), reinterpret_cast<unsigned long long>(nextObject2));
+
+    if (nextObject1) {
+        Impl* nO1i = typeinfo_cast<Impl*>(nextObject1->m_impl);
+        this->m_parentObject->m_nextObject1 = nullptr;
+        if (nO1i)
+            nO1i->destroyChain();
+    }
+    if (nextObject2) {
+        Impl* nO2i = typeinfo_cast<Impl*>(nextObject2->m_impl);
+        this->m_parentObject->m_nextObject2 = nullptr;
+        if (nO2i)
+            nO2i->destroyChain();
+    }
 }
 
 EggDialogueObject::Impl::~Impl() {
