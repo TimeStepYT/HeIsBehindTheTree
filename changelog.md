@@ -1,5 +1,6 @@
 ## v1.1.0
 - Added a lot of optional API stuff
+- Fixed the room never appearing when Happy Textures x3c ist loaded
 
 ## v1.0.3
 - Updated to 2.2091
