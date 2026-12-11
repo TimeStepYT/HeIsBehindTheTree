@@ -94,7 +94,6 @@ void EggDialogueObject::Impl::show() {
                 else {
                     auto startObject = typeinfo_cast<EggDialogueObject*>(this->m_parentObject->m_startObject);
                     if (startObject) {
-                        typeinfo_cast<Impl*>(startObject->m_impl)->destroyChain();
                         startObject->release();
                     }
                 }
@@ -114,7 +113,6 @@ void EggDialogueObject::Impl::show() {
                 else {
                     auto startObject = typeinfo_cast<EggDialogueObject*>(this->m_parentObject->m_startObject);
                     if (startObject) {
-                        typeinfo_cast<Impl*>(startObject->m_impl)->destroyChain();
                         startObject->release();
                     }
                 }

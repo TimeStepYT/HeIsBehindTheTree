@@ -7,6 +7,7 @@
 using EggDialogueObject = heisbehindthetree::EggDialogueObject;
 
 class EggDialogueObject::Impl : public cocos2d::CCObject {
+    friend class EggDialogueObject;
 protected:
     EggDialogueObject* m_parentObject;
 

@@ -194,7 +194,14 @@ namespace heisbehindthetree {
     }
 
     EggDialogueObject::~EggDialogueObject() {
-        log::info("EggDialogueObject with the content \"{}\" was destroyed", this->getText());
+        log::debug("EggDialogueObject with the content \"{}\" was destroyed", this->getText());
+        auto startObject = typeinfo_cast<EggDialogueObject*>(this->m_startObject);
+        if (startObject == this) {
+            auto impl = typeinfo_cast<Impl*>(startObject->m_impl);
+            if (impl)
+                impl->destroyChain();
+        }
+        
         this->m_impl->release();
     }
 }
