@@ -166,11 +166,11 @@ EggDialogueObject* EggDialogueObject::Impl::getStartObject() const {
 }
 
 EggDialogueObject* EggDialogueObject::Impl::getNextObject1() const {
-    return typeinfo_cast<EggDialogueObject*>(this->m_parentObject)->getNextObject1();
+    return this->m_parentObject->getNextObject1();
 }
 
 EggDialogueObject* EggDialogueObject::Impl::getNextObject2() const {
-    return typeinfo_cast<EggDialogueObject*>(this->m_parentObject)->getNextObject2();
+    return this->m_parentObject->getNextObject2();
 }
 
 void EggDialogueObject::Impl::logObjects() {
