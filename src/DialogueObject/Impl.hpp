@@ -53,6 +53,7 @@ private:
     friend class EggDialogueObject;
     class Textbox;
     class Choicebox;
+    class Dialoguebox;
     class PurelyFunctional;
 protected:
     EggDialogueObject* m_parentObject;

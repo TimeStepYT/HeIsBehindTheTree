@@ -51,6 +51,16 @@ namespace heisbehindthetree {
         GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, createChoice, (
             std::string title, std::string text, std::string button1 = "Yes", std::string button2 = "No", EggDialogueObject* nextObject1 = nullptr, EggDialogueObject* nextObject2 = nullptr
         ), (title, text, button1, button2, nextObject1, nextObject2));
+        
+        // Creates an EggDialogueObject for dialogue
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, createDialogue, (
+            std::string characterName, std::string text, cocos2d::CCNode* characterPortrait, EggDialogueObject* nextObject = nullptr
+        ), (characterName, text, characterPortrait, nextObject));
+        
+        // Creates an EggDialogueObject for dialogue
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, createDialogue, (
+            std::string characterName, std::string text, int characterPortraitID, EggDialogueObject* nextObject = nullptr
+        ), (characterName, text, characterPortraitID, nextObject));
 
         // Creates an purely functional EggDialogueObject
         GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, createPurelyFunctional, (geode::Function<void()> customFunc), (std::move(customFunc)));

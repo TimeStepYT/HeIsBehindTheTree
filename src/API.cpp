@@ -5,6 +5,7 @@
 #include "DialogueObject/Impl.hpp"
 #include "DialogueObject/Textbox.hpp"
 #include "DialogueObject/Choicebox.hpp"
+#include "DialogueObject/Dialoguebox.hpp"
 #include "DialogueObject/PurelyFunctional.hpp"
 
 #include <algorithm>
@@ -134,6 +135,36 @@ namespace heisbehindthetree {
         object->autorelease();
 
         object->m_impl = Impl::Textbox::create(object, title, text, button, nextObject);
+
+        return object;
+    }
+
+    EggDialogueObject* EggDialogueObject::createDialogue(std::string characterName, std::string text, CCNode* characterPortrait, EggDialogueObject* nextObject) {
+        EggDialogueObject* object = new EggDialogueObject();
+
+        if (!object) {
+            delete object;
+            return nullptr;
+        }
+
+        object->autorelease();
+
+        object->m_impl = Impl::Dialoguebox::create(object, characterName, text, characterPortrait, nextObject);
+
+        return object;
+    }
+
+    EggDialogueObject* EggDialogueObject::createDialogue(std::string characterName, std::string text, int characterPortraitID, EggDialogueObject* nextObject) {
+        EggDialogueObject* object = new EggDialogueObject();
+
+        if (!object) {
+            delete object;
+            return nullptr;
+        }
+
+        object->autorelease();
+
+        object->m_impl = Impl::Dialoguebox::create(object, characterName, text, characterPortraitID, nextObject);
 
         return object;
     }
