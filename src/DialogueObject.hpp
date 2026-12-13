@@ -6,7 +6,7 @@
 
 using EggDialogueObject = heisbehindthetree::EggDialogueObject;
 
-class EggDialogueObject::Impl : public cocos2d::CCObject {
+class EggDialogueObject::Impl {
     friend class EggDialogueObject;
 protected:
     EggDialogueObject* m_parentObject;
@@ -32,7 +32,7 @@ public:
     static Impl* createOnlyFunction(EggDialogueObject* parent, geode::Function<void()> customFunc);
 
     void setCustomFunc(geode::Function<void()> customFunc);
-    void spreadStartObject(cocos2d::CCObject* startObject, bool doCheck = true);
+    void spreadStartObject(EggDialogueObject* startObject, bool doCheck = true);
     EggDialogueObject* getStartObject() const;
     EggDialogueObject* getNextObject1() const;
     EggDialogueObject* getNextObject2() const;
@@ -44,5 +44,5 @@ public:
     void showChoicebox();
     void show();
 
-    virtual ~Impl();
+    ~Impl();
 };

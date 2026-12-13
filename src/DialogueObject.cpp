@@ -10,8 +10,6 @@ EggDialogueObject::Impl* EggDialogueObject::Impl::create(EggDialogueObject* pare
         return nullptr;
     }
 
-    object->autorelease();
-
     object->m_title = title;
     object->m_text = text;
     object->m_buttonText1 = button;
@@ -32,8 +30,6 @@ EggDialogueObject::Impl* EggDialogueObject::Impl::createChoice( EggDialogueObjec
         return nullptr;
     }
 
-    object->autorelease();
-
     object->m_title = title;
     object->m_text = text;
     object->m_buttonText1 = button1;
@@ -53,7 +49,6 @@ EggDialogueObject::Impl* EggDialogueObject::Impl::createOnlyFunction(EggDialogue
         return nullptr;
     }
 
-    object->autorelease();
     object->setCustomFunc(std::move(customFunc));
     object->m_purelyFunctional = true;
     object->m_parentObject = parent;
@@ -123,7 +118,7 @@ void EggDialogueObject::Impl::show() {
     this->m_customFunc();
 }
 
-void EggDialogueObject::Impl::spreadStartObject(cocos2d::CCObject *startObject, bool doCheck) {
+void EggDialogueObject::Impl::spreadStartObject(EggDialogueObject* startObject, bool doCheck) {
     if (doCheck && startObject == this->m_parentObject->m_startObject)
         return;
 
@@ -132,12 +127,12 @@ void EggDialogueObject::Impl::spreadStartObject(cocos2d::CCObject *startObject, 
     EggDialogueObject* next1 = this->getNextObject1();
 
     if (next1) {
-        next1->getImpl()->spreadStartObject(startObject);
+        next1->m_impl->spreadStartObject(startObject);
 
         EggDialogueObject* next2 = this->getNextObject2();
 
         if (next2) {
-            next2->getImpl()->spreadStartObject(startObject);
+            next2->m_impl->spreadStartObject(startObject);
         }
     }
 }
@@ -153,13 +148,13 @@ void EggDialogueObject::Impl::destroyChain() {
     //log::info("Destroy chain at \"{}\" {} {}", this->getText(), reinterpret_cast<unsigned long long>(nextObject1), reinterpret_cast<unsigned long long>(nextObject2));
 
     if (nextObject1) {
-        Impl* nO1i = nextObject1->getImpl();
+        Impl* nO1i = nextObject1->m_impl;
         this->m_parentObject->m_nextObject1 = nullptr;
         if (nO1i)
             nO1i->destroyChain();
     }
     if (nextObject2) {
-        Impl* nO2i = nextObject2->getImpl();
+        Impl* nO2i = nextObject2->m_impl;
         this->m_parentObject->m_nextObject2 = nullptr;
         if (nO2i)
             nO2i->destroyChain();
@@ -167,7 +162,7 @@ void EggDialogueObject::Impl::destroyChain() {
 }
 
 EggDialogueObject* EggDialogueObject::Impl::getStartObject() const {
-    return typeinfo_cast<EggDialogueObject*>(this->m_parentObject->m_startObject);
+    return this->m_parentObject->m_startObject;
 }
 
 EggDialogueObject* EggDialogueObject::Impl::getNextObject1() const {
@@ -195,8 +190,8 @@ void EggDialogueObject::Impl::logObjects() {
     
     this->m_debugLogged = true;
 
-    if (nextObject1) nextObject1->getImpl()->logObjects();
-    if (nextObject2) nextObject1->getImpl()->logObjects();
+    if (nextObject1) nextObject1->m_impl->logObjects();
+    if (nextObject2) nextObject1->m_impl->logObjects();
 }
 
 EggDialogueObject::Impl::~Impl() {

@@ -36,14 +36,12 @@ namespace heisbehindthetree {
     private:
         class Impl;
 
-        cocos2d::CCObject* m_impl;
+        Impl* m_impl;
         
         geode::Ref<cocos2d::CCObject> m_nextObject1;
         geode::Ref<cocos2d::CCObject> m_nextObject2;
 
-        cocos2d::CCObject* m_startObject;
-
-        Impl* getImpl() const;
+        EggDialogueObject* m_startObject = nullptr;
 
     public:
         // Creates an EggDialogueObject for text
@@ -75,6 +73,6 @@ namespace heisbehindthetree {
         // shows the EggDialogueObject. Use with the first EggDialogueObject that you want to show.
         GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, void, show, (), (this));
 
-        virtual ~EggDialogueObject();
+        ~EggDialogueObject();
     };
 }

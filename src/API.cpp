@@ -117,7 +117,6 @@ namespace heisbehindthetree {
         object->autorelease();
 
         object->m_impl = Impl::createChoice(object, title, text, button1, button2, nextObject1, nextObject2);
-        object->m_impl->retain();
         return object;
     }
 
@@ -132,7 +131,6 @@ namespace heisbehindthetree {
         object->autorelease();
 
         object->m_impl = Impl::create(object, title, text, button, nextObject);
-        object->m_impl->retain();
 
         return object;
     }
@@ -147,14 +145,13 @@ namespace heisbehindthetree {
 
         object->autorelease();
         object->m_impl = Impl::createOnlyFunction(object, std::move(customFunc));
-        object->m_impl->retain();
 
         return object;
 
     }
 
     void EggDialogueObject::show() {
-        this->getImpl()->show();
+        this->m_impl->show();
     }
 
     void EggDialogueObject::setNextObjects(EggDialogueObject* nextObject1, EggDialogueObject* nextObject2) {
@@ -162,12 +159,12 @@ namespace heisbehindthetree {
         this->m_nextObject2 = nextObject2;
 
         if (this->m_startObject) {
-            this->getImpl()->spreadStartObject(this->m_startObject, false);
+            this->m_impl->spreadStartObject(this->m_startObject, false);
         }
     }
 
     void EggDialogueObject::setCustomFunc(geode::Function<void ()> customFunc) {
-        this->getImpl()->setCustomFunc(std::move(customFunc));
+        this->m_impl->setCustomFunc(std::move(customFunc));
     }
 
     EggDialogueObject* EggDialogueObject::getNextObject1() {
@@ -183,22 +180,18 @@ namespace heisbehindthetree {
     }
 
     std::string_view EggDialogueObject::getText() {
-        return this->getImpl()->getText();
-    }
-
-    EggDialogueObject::Impl* EggDialogueObject::getImpl() const {
-        return typeinfo_cast<Impl*>(this->m_impl);
+        return this->m_impl->getText();
     }
 
     EggDialogueObject::~EggDialogueObject() {
         log::debug("EggDialogueObject with the content \"{}\" was destroyed", this->getText());
-        auto startObject = typeinfo_cast<EggDialogueObject*>(this->m_startObject);
+        EggDialogueObject* startObject = this->m_startObject;
         if (startObject == this) {
-            auto impl = startObject->getImpl();
+            Impl* impl = startObject->m_impl;
             if (impl)
                 impl->destroyChain();
         }
         
-        this->m_impl->release();
+        delete this->m_impl;
     }
 }
