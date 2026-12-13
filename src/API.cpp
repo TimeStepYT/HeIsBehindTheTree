@@ -154,27 +154,20 @@ namespace heisbehindthetree {
     }
 
     void EggDialogueObject::show() {
-        if (auto dObj = typeinfo_cast<Impl*>(this->m_impl))
-            dObj->show();
+        this->getImpl()->show();
     }
 
     void EggDialogueObject::setNextObjects(EggDialogueObject* nextObject1, EggDialogueObject* nextObject2) {
-        Impl* dOnObject = typeinfo_cast<Impl*>(this->m_impl);
-        
-        if (!dOnObject)
-            return;
-
-
         this->m_nextObject1 = nextObject1;
         this->m_nextObject2 = nextObject2;
+
+        if (this->m_startObject) {
+            this->getImpl()->spreadStartObject(this->m_startObject, false);
+        }
     }
 
     void EggDialogueObject::setCustomFunc(geode::Function<void ()> customFunc) {
-        Impl* dObj = typeinfo_cast<Impl*>(this->m_impl);
-        if (!dObj)
-            return;
-
-        dObj->setCustomFunc(std::move(customFunc));
+        this->getImpl()->setCustomFunc(std::move(customFunc));
     }
 
     EggDialogueObject* EggDialogueObject::getNextObject1() {
@@ -190,14 +183,18 @@ namespace heisbehindthetree {
     }
 
     std::string_view EggDialogueObject::getText() {
-        return typeinfo_cast<Impl*>(this->m_impl)->getText();
+        return this->getImpl()->getText();
+    }
+
+    EggDialogueObject::Impl* EggDialogueObject::getImpl() const {
+        return typeinfo_cast<Impl*>(this->m_impl);
     }
 
     EggDialogueObject::~EggDialogueObject() {
         log::debug("EggDialogueObject with the content \"{}\" was destroyed", this->getText());
         auto startObject = typeinfo_cast<EggDialogueObject*>(this->m_startObject);
         if (startObject == this) {
-            auto impl = typeinfo_cast<Impl*>(startObject->m_impl);
+            auto impl = startObject->getImpl();
             if (impl)
                 impl->destroyChain();
         }

@@ -32,8 +32,8 @@ namespace heisbehindthetree {
     // Creates the floor node for your given size
     GEODE_EVENT_EXPORT(geode::Result<cocos2d::CCNode*>, createFloorWithSize, (cocos2d::CCSize size), (size));
 
-    class EggDialogueObject : public cocos2d::CCObject {
-    protected:
+    class EggDialogueObject final : public cocos2d::CCObject {
+    private:
         class Impl;
 
         cocos2d::CCObject* m_impl;
@@ -41,9 +41,11 @@ namespace heisbehindthetree {
         geode::Ref<cocos2d::CCObject> m_nextObject1;
         geode::Ref<cocos2d::CCObject> m_nextObject2;
 
-    public:
         cocos2d::CCObject* m_startObject;
 
+        Impl* getImpl() const;
+
+    public:
         // Creates an EggDialogueObject for text
         GEODE_EVENT_EXPORT_MEMBER_STATIC(EggDialogueObject*, create, (std::string title, std::string text, std::string button = "OK", EggDialogueObject* nextObject = nullptr), (title, text, button, nextObject));
 

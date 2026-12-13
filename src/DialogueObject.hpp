@@ -11,6 +11,7 @@ class EggDialogueObject::Impl : public cocos2d::CCObject {
 protected:
     EggDialogueObject* m_parentObject;
 
+    bool m_debugLogged = false;
     void destroyChain();
     
 public:
@@ -31,10 +32,16 @@ public:
     static Impl* createOnlyFunction(EggDialogueObject* parent, geode::Function<void()> customFunc);
 
     void setCustomFunc(geode::Function<void()> customFunc);
-    void spreadStartObject(cocos2d::CCObject* startObject);
+    void spreadStartObject(cocos2d::CCObject* startObject, bool doCheck = true);
+    EggDialogueObject* getStartObject() const;
+    EggDialogueObject* getNextObject1() const;
+    EggDialogueObject* getNextObject2() const;
+    void logObjects();
 
     std::string_view getText();
 
+    void showTextbox();
+    void showChoicebox();
     void show();
 
     virtual ~Impl();
