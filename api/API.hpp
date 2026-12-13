@@ -68,7 +68,7 @@ namespace heisbehindthetree {
         // Gets the object that would show if the 2nd choice is pressed (only makes sense to use on choice dialogues)
         GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, EggDialogueObject*, getNextObject2, (), (this));
 
-        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, std::string_view, getText, (), (this));
+        GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, std::string_view, getDescription, (), (this));
 
         // shows the EggDialogueObject. Use with the first EggDialogueObject that you want to show.
         GEODE_EVENT_EXPORT_MEMBER(EggDialogueObject, void, show, (), (this));

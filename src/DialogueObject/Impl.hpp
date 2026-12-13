@@ -1,19 +1,19 @@
 #pragma once
 
-#include <string>
 #include <Geode/cocos/cocoa/CCObject.h>
-#include "../api/API.hpp"
+#include "../../../api/API.hpp"
 
 using EggDialogueObject = heisbehindthetree::EggDialogueObject;
 
+/*
 class EggDialogueObject::Impl {
     friend class EggDialogueObject;
+    class Textbox;
 protected:
     EggDialogueObject* m_parentObject;
 
     bool m_debugLogged = false;
     void destroyChain();
-    
 public:
     std::string m_text = "";
     std::string m_title = "";
@@ -36,13 +36,43 @@ public:
     EggDialogueObject* getStartObject() const;
     EggDialogueObject* getNextObject1() const;
     EggDialogueObject* getNextObject2() const;
-    void logObjects();
-
-    std::string_view getText();
-
+    
     void showTextbox();
     void showChoicebox();
-    void show();
+    
+    virtual std::string_view getDescription();
+    virtual void logObjects();
+    virtual void show();
 
-    ~Impl();
+    virtual ~Impl();
+};
+*/
+
+class EggDialogueObject::Impl {
+private:
+    friend class EggDialogueObject;
+    class Textbox;
+    class Choicebox;
+    class PurelyFunctional;
+protected:
+    EggDialogueObject* m_parentObject;
+    bool m_debugLogged = false;
+    geode::Function<void()> m_customFunc = []{};
+    
+    void destroyChain();
+
+public:
+    void setCustomFunc(geode::Function<void()> customFunc);
+    void spreadStartObject(EggDialogueObject* startObject, bool doCheck = true);
+    void arrivedAtEnd();
+    
+    EggDialogueObject* getStartObject() const;
+    EggDialogueObject* getNextObject1() const;
+    EggDialogueObject* getNextObject2() const;
+    
+    virtual std::string_view getDescription();
+    virtual void logObjects();
+    virtual void show();
+
+    virtual ~Impl();
 };

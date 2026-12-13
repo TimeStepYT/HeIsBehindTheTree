@@ -2,7 +2,10 @@
 #include "../api/API.hpp"
 #include "EggTree.hpp"
 #include "EggFloor.hpp"
-#include "DialogueObject.hpp"
+#include "DialogueObject/Impl.hpp"
+#include "DialogueObject/Textbox.hpp"
+#include "DialogueObject/Choicebox.hpp"
+#include "DialogueObject/PurelyFunctional.hpp"
 
 #include <algorithm>
 
@@ -116,7 +119,7 @@ namespace heisbehindthetree {
 
         object->autorelease();
 
-        object->m_impl = Impl::createChoice(object, title, text, button1, button2, nextObject1, nextObject2);
+        object->m_impl = Impl::Choicebox::create(object, title, text, button1, button2, nextObject1, nextObject2);
         return object;
     }
 
@@ -130,7 +133,7 @@ namespace heisbehindthetree {
 
         object->autorelease();
 
-        object->m_impl = Impl::create(object, title, text, button, nextObject);
+        object->m_impl = Impl::Textbox::create(object, title, text, button, nextObject);
 
         return object;
     }
@@ -144,7 +147,7 @@ namespace heisbehindthetree {
         }
 
         object->autorelease();
-        object->m_impl = Impl::createOnlyFunction(object, std::move(customFunc));
+        object->m_impl = Impl::PurelyFunctional::create(object, std::move(customFunc));
 
         return object;
 
@@ -179,12 +182,12 @@ namespace heisbehindthetree {
         return typeinfo_cast<EggDialogueObject*>(this->m_nextObject2.data());
     }
 
-    std::string_view EggDialogueObject::getText() {
-        return this->m_impl->getText();
+    std::string_view EggDialogueObject::getDescription() {
+        return this->m_impl->getDescription();
     }
 
     EggDialogueObject::~EggDialogueObject() {
-        log::debug("EggDialogueObject with the content \"{}\" was destroyed", this->getText());
+        log::debug("EggDialogueObject with the content \"{}\" was destroyed", this->getDescription());
         EggDialogueObject* startObject = this->m_startObject;
         if (startObject == this) {
             Impl* impl = startObject->m_impl;
