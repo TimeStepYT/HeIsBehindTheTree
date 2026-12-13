@@ -20,12 +20,7 @@ EggDialogueObject::Impl::Textbox* EggDialogueObject::Impl::Textbox::create(EggDi
     return object;
 }
 
-void EggDialogueObject::Impl::Textbox::show() {
-    if (this->m_parentObject->m_startObject == nullptr) {
-        this->spreadStartObject(this->m_parentObject);
-        this->m_parentObject->retain();
-    }
-
+void EggDialogueObject::Impl::Textbox::handleShow() {
     geode::createQuickPopup(this->m_title, this->m_text, this->m_buttonText, nullptr, 
         [this](FLAlertLayer* self, bool btn2){
             EggDialogueObject* nextObject = this->getNextObject1();

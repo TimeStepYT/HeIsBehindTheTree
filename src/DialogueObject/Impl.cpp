@@ -6,7 +6,16 @@ void EggDialogueObject::Impl::setCustomFunc(geode::Function<void()> customFunc) 
     this->m_customFunc = std::move(customFunc);
 }
 
-void EggDialogueObject::Impl::show() {}
+void EggDialogueObject::Impl::handleShow() {}
+
+void EggDialogueObject::Impl::show() {
+    if (this->m_parentObject->m_startObject == nullptr) {
+        EggDialogueObject* startObject = this->m_parentObject;
+        this->spreadStartObject(startObject);
+        startObject->retain();
+    }
+    this->handleShow();
+}
 
 void EggDialogueObject::Impl::spreadStartObject(EggDialogueObject* startObject, bool doCheck) {
     if (doCheck && startObject == this->m_parentObject->m_startObject)

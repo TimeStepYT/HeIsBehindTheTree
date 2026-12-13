@@ -60,19 +60,21 @@ protected:
     geode::Function<void()> m_customFunc = []{};
     
     void destroyChain();
+    // Don't forget to add a call to arrivedAtEnd() in there
+    virtual void handleShow();
 
 public:
     void setCustomFunc(geode::Function<void()> customFunc);
     void spreadStartObject(EggDialogueObject* startObject, bool doCheck = true);
     void arrivedAtEnd();
-    
+    void show();
+
     EggDialogueObject* getStartObject() const;
     EggDialogueObject* getNextObject1() const;
     EggDialogueObject* getNextObject2() const;
     
     virtual std::string_view getDescription();
     virtual void logObjects();
-    virtual void show();
 
     virtual ~Impl();
 };

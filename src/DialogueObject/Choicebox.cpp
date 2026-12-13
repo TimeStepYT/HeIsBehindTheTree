@@ -24,12 +24,7 @@ EggDialogueObject::Impl::Choicebox* EggDialogueObject::Impl::Choicebox::create(E
     return object;
 }
 
-void EggDialogueObject::Impl::Choicebox::show() {
-    if (this->m_parentObject->m_startObject == nullptr) {
-        this->spreadStartObject(this->m_parentObject);
-        this->m_parentObject->retain();
-    }
-
+void EggDialogueObject::Impl::Choicebox::handleShow() {
     geode::createQuickPopup(this->m_title, this->m_text, this->m_buttonText1, this->m_buttonText2,
         [this](FLAlertLayer* self, bool btn2) {
             EggDialogueObject* nextObject1 = this->getNextObject1();
@@ -49,6 +44,8 @@ void EggDialogueObject::Impl::Choicebox::show() {
 }
 
 std::string_view EggDialogueObject::Impl::Choicebox::getDescription() {
+    if (this->m_text.length() == 0)
+        return "(Textless choice)";
     return this->m_text;
 }
 

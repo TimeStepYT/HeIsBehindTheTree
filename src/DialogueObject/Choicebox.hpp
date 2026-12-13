@@ -1,6 +1,8 @@
 #include "Impl.hpp"
 
 class EggDialogueObject::Impl::Choicebox : public EggDialogueObject::Impl {
+protected:
+    void handleShow() override;
 public:
     std::string m_text = "";
     std::string m_title = "";
@@ -16,5 +18,4 @@ public:
     std::string_view getDescription() override;
     
     void logObjects() override;
-    void show() override;
 };

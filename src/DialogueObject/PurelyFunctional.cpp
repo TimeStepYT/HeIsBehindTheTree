@@ -17,7 +17,7 @@ EggDialogueObject::Impl::PurelyFunctional* EggDialogueObject::Impl::PurelyFuncti
     return object;
 }
 
-void EggDialogueObject::Impl::PurelyFunctional::show() {
+void EggDialogueObject::Impl::PurelyFunctional::handleShow() {
     this->m_customFunc();
     this->arrivedAtEnd();
 }
