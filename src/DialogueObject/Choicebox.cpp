@@ -43,7 +43,7 @@ void EggDialogueObject::Impl::Choicebox::handleShow() {
     this->m_customFunc();
 }
 
-std::string_view EggDialogueObject::Impl::Choicebox::getDescription() {
+std::string_view EggDialogueObject::Impl::Choicebox::getDescription() const {
     if (this->m_text.length() == 0)
         return "(Textless choice)";
     return this->m_text;

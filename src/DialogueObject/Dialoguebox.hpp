@@ -21,17 +21,17 @@ public:
     float m_textScale = 1.f;
     bool m_unkskippable = false;
 
-    static Dialoguebox* create(
+    [[nodiscard]] static Dialoguebox* create(
         EggDialogueObject* parent, std::string const& characterName, std::string const& text, 
         cocos2d::CCNode* characterPortrait, EggDialogueObject* nextObject = nullptr
     );
 
-    static Dialoguebox* create(
+    [[nodiscard]] static Dialoguebox* create(
         EggDialogueObject* parent, std::string const& characterName, std::string const& text, 
         int characterPortraitID, EggDialogueObject* nextObject = nullptr
     );
 
-    std::string_view getDescription() override;
+    [[nodiscard]] std::string_view getDescription() const override;
     
     void logObjects() override;
 };

@@ -7,7 +7,8 @@ void EggDialogueObject::Impl::setCustomFunc(geode::Function<void()> customFunc) 
 }
 
 void EggDialogueObject::Impl::handleShow() {
-    this->m_customFunc();
+    if (this->m_customFunc)
+        this->m_customFunc();
     this->arrivedAtEnd();
 }
 
@@ -39,7 +40,7 @@ void EggDialogueObject::Impl::spreadStartObject(EggDialogueObject* startObject, 
     }
 }
 
-std::string_view EggDialogueObject::Impl::getDescription() {
+std::string_view EggDialogueObject::Impl::getDescription() const {
     return "";
 }
 
@@ -61,7 +62,7 @@ void EggDialogueObject::Impl::destroyChain() {
     }
 }
 
-void EggDialogueObject::Impl::arrivedAtEnd() {
+void EggDialogueObject::Impl::arrivedAtEnd() noexcept {
     auto startObject = this->getStartObject();
     if (startObject) {
         //startObject->getImpl()->logObjects();
@@ -69,15 +70,15 @@ void EggDialogueObject::Impl::arrivedAtEnd() {
     }
 }
 
-EggDialogueObject* EggDialogueObject::Impl::getStartObject() const {
+EggDialogueObject* EggDialogueObject::Impl::getStartObject() const noexcept {
     return this->m_parentObject->m_startObject;
 }
 
-EggDialogueObject* EggDialogueObject::Impl::getNextObject1() const {
+EggDialogueObject* EggDialogueObject::Impl::getNextObject1() const noexcept {
     return this->m_parentObject->getNextObject1();
 }
 
-EggDialogueObject* EggDialogueObject::Impl::getNextObject2() const {
+EggDialogueObject* EggDialogueObject::Impl::getNextObject2() const noexcept {
     return this->m_parentObject->getNextObject2();
 }
 

@@ -21,6 +21,6 @@ protected:
     void dialogButtonClicked(cocos2d::CCMenuItem* sender);
 
 public:
-    static EggRoomLayer* create();
-    static cocos2d::CCScene* scene();
+    [[nodiscard]] static EggRoomLayer* create();
+    [[nodiscard]] static cocos2d::CCScene* scene();
 };

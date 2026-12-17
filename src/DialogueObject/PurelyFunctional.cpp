@@ -22,7 +22,7 @@ void EggDialogueObject::Impl::PurelyFunctional::handleShow() {
     this->arrivedAtEnd();
 }
 
-std::string_view EggDialogueObject::Impl::PurelyFunctional::getDescription() {
+std::string_view EggDialogueObject::Impl::PurelyFunctional::getDescription() const {
     return "(Purely functional object)";
 }
 

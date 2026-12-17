@@ -19,6 +19,6 @@ protected:
     void resetParticle();
     void updateParticle(float dt);
 public:
-    static EggTree* create();
+    [[nodiscard]] static EggTree* create();
 
 };

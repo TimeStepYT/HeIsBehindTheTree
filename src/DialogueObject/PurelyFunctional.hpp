@@ -5,9 +5,9 @@ protected:
     void handleShow() override;
 
 public:
-    static PurelyFunctional* create(EggDialogueObject* parent, geode::Function<void()> customFunc);
+    [[nodiscard]] static PurelyFunctional* create(EggDialogueObject* parent, geode::Function<void()> customFunc);
 
-    std::string_view getDescription() override;
+    [[nodiscard]] std::string_view getDescription() const override;
     
     void logObjects() override;
 };

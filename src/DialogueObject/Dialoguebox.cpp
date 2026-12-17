@@ -64,7 +64,7 @@ void EggDialogueObject::Impl::Dialoguebox::handleShow() {
     this->m_customFunc();
 }
 
-std::string_view EggDialogueObject::Impl::Dialoguebox::getDescription() {
+std::string_view EggDialogueObject::Impl::Dialoguebox::getDescription() const {
     return this->m_text;
 }
 

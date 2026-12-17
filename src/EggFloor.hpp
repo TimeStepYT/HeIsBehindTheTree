@@ -7,6 +7,6 @@ protected:
     bool initWithSize(cocos2d::CCSize size);
 
 public:
-    static EggFloor* create();
-    static EggFloor* createWithSize(cocos2d::CCSize size);
+    [[nodiscard]] static EggFloor* create();
+    [[nodiscard]] static EggFloor* createWithSize(cocos2d::CCSize size);
 };

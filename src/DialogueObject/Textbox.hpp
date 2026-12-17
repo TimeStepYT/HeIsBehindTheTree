@@ -9,12 +9,12 @@ public:
     std::string m_title = "";
     std::string m_buttonText = "";
 
-    static Textbox* create(
+    [[nodiscard]] static Textbox* create(
         EggDialogueObject* parent, std::string const& title, std::string const& text, 
         std::string const& button = "OK", EggDialogueObject* nextObject = nullptr
     );
 
-    std::string_view getDescription() override;
+    [[nodiscard]] std::string_view getDescription() const override;
     
     void logObjects() override;
 };
