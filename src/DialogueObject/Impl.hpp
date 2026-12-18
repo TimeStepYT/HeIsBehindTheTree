@@ -21,9 +21,10 @@ private:
 protected:
     EggDialogueObject* m_parentObject;
     bool m_debugLogged = false;
-    geode::Function<void()> m_customFunc = []{};
+    geode::Function<void()> m_customFunc;
     
     void destroyChain();
+    void tryCallCustomFunc();
     // Don't forget to add a call to arrivedAtEnd() in there
     virtual void handleShow();
 

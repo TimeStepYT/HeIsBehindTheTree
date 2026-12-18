@@ -51,8 +51,12 @@ void EggDialogueObject::Impl::Dialoguebox::DLDelegate::dialogClosed(DialogLayer 
 }
 
 void EggDialogueObject::Impl::Dialoguebox::handleShow() {
+    CCArray* objects = CCArray::create();
+    
     DialogObject* object = DialogObject::create(this->m_characterName, this->m_text, this->m_characterPortraitID, this->m_textScale, this->m_unkskippable, this->m_nameColor);
-    DialogLayer* layer = DialogLayer::create(object, 4);
+    objects->addObject(object);
+    
+    DialogLayer* layer = DialogLayer::createDialogLayer(nullptr, objects, 4);
 
     DLDelegate* delegate = new DLDelegate();
     delegate->m_origin = this;
@@ -61,7 +65,7 @@ void EggDialogueObject::Impl::Dialoguebox::handleShow() {
     layer->animateInRandomSide();
     layer->addToMainScene();
 
-    this->m_customFunc();
+    this->tryCallCustomFunc();
 }
 
 std::string_view EggDialogueObject::Impl::Dialoguebox::getDescription() const {

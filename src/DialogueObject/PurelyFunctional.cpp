@@ -18,7 +18,7 @@ EggDialogueObject::Impl::PurelyFunctional* EggDialogueObject::Impl::PurelyFuncti
 }
 
 void EggDialogueObject::Impl::PurelyFunctional::handleShow() {
-    this->m_customFunc();
+    this->tryCallCustomFunc();
     this->arrivedAtEnd();
 }
 

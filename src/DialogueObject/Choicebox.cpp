@@ -40,7 +40,7 @@ void EggDialogueObject::Impl::Choicebox::handleShow() {
         }
     );
 
-    this->m_customFunc();
+    this->tryCallCustomFunc();
 }
 
 std::string_view EggDialogueObject::Impl::Choicebox::getDescription() const {

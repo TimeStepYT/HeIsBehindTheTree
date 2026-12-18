@@ -32,7 +32,7 @@ void EggDialogueObject::Impl::Textbox::handleShow() {
         }
     );
 
-    this->m_customFunc();
+    this->tryCallCustomFunc();
 }
 
 std::string_view EggDialogueObject::Impl::Textbox::getDescription() const {

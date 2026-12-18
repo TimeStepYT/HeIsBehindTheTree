@@ -7,8 +7,7 @@ void EggDialogueObject::Impl::setCustomFunc(geode::Function<void()> customFunc) 
 }
 
 void EggDialogueObject::Impl::handleShow() {
-    if (this->m_customFunc)
-        this->m_customFunc();
+    this->tryCallCustomFunc();
     this->arrivedAtEnd();
 }
 
@@ -60,6 +59,11 @@ void EggDialogueObject::Impl::destroyChain() {
         if (nO2i)
             nO2i->destroyChain();
     }
+}
+
+void EggDialogueObject::Impl::tryCallCustomFunc() {
+    if (this->m_customFunc)
+        this->m_customFunc();
 }
 
 void EggDialogueObject::Impl::arrivedAtEnd() noexcept {
