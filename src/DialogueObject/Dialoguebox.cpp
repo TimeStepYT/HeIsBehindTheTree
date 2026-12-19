@@ -40,7 +40,7 @@ EggDialogueObject::Impl::Dialoguebox* EggDialogueObject::Impl::Dialoguebox::crea
 
 
 void EggDialogueObject::Impl::Dialoguebox::DLDelegate::dialogClosed(DialogLayer *layer) {
-    EggDialogueObject* nextObject = this->m_origin->getNextObject1(); 
+    EggDialogueObject* nextObject = this->m_origin->m_nextAfterMerge; 
     
     if (!nextObject) {
         this->m_origin->arrivedAtEnd();
@@ -50,11 +50,41 @@ void EggDialogueObject::Impl::Dialoguebox::DLDelegate::dialogClosed(DialogLayer 
     nextObject->show();
 }
 
+void EggDialogueObject::Impl::Dialoguebox::fillWithObjects(cocos2d::CCArray *array, Dialoguebox* start) {
+    if (!array)
+        return;
+
+    //TODO: Make loops not freeze the game 
+
+    DialogObject* object = DialogObject::create(this->m_characterName, this->m_text, this->m_characterPortraitID, this->m_textScale, this->m_unkskippable, this->m_nameColor);
+    array->addObject(object);
+
+    EggDialogueObject* nextObj = this->getNextObject1();
+
+    if (start)
+        start->m_nextAfterMerge = nextObj;
+
+    if (!nextObj)
+        return;
+
+    Dialoguebox* nextObjImpl = dynamic_cast<Dialoguebox*>(nextObj->m_impl);
+
+    if (!nextObjImpl)
+        return;
+    
+    // This is important because I'd miss potential custom functions along the way and there is no 
+    // function in DialogDelegate that gets called after the next object gets shown
+    // (Maybe I could hook DialogLayer::displayNextObject() but that's too much i think)
+    if (nextObjImpl->m_customFunc) 
+        return;
+
+    nextObjImpl->fillWithObjects(array, start);
+}
+
 void EggDialogueObject::Impl::Dialoguebox::handleShow() {
     CCArray* objects = CCArray::create();
     
-    DialogObject* object = DialogObject::create(this->m_characterName, this->m_text, this->m_characterPortraitID, this->m_textScale, this->m_unkskippable, this->m_nameColor);
-    objects->addObject(object);
+    this->fillWithObjects(objects, this);
     
     DialogLayer* layer = DialogLayer::createDialogLayer(nullptr, objects, 4);
 
@@ -77,7 +107,7 @@ void EggDialogueObject::Impl::Dialoguebox::logObjects() {
         return;
 
     EggDialogueObject* startObject = this->getStartObject();
-    EggDialogueObject* nextObject1 = this->getNextObject1();
+    EggDialogueObject* nextObject1 = this->m_nextAfterMerge;
 
     log::debug("\n\"{}\"\n\tstartObject: {}\n\tnextObject: {}",
         this->getDescription(),

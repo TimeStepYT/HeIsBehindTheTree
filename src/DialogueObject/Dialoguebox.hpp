@@ -4,7 +4,10 @@ class EggDialogueObject::Impl::Dialoguebox : public EggDialogueObject::Impl {
 protected:
     void handleShow() override;
     void dialogClosed(DialogLayer* layer);
-
+    void fillWithObjects(cocos2d::CCArray* array, Dialoguebox* start);
+    
+    EggDialogueObject* m_nextAfterMerge = nullptr;
+    
     class DLDelegate : public DialogDelegate {
     protected:
         void dialogClosed(DialogLayer* layer) override;
